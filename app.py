@@ -288,7 +288,10 @@ def agent_brain():
     if st.session_state.get("rogue"):
         if "rogue_brain" not in st.session_state:
             st.session_state.rogue_brain = RogueBrain()
-        return st.session_state.rogue_brain
+        rb, live_br = st.session_state.rogue_brain, brain()
+        # Only the wording goes rogue. With a key, Sarvam 105B still does the understanding.
+        rb.live = live_br if live_br and not live_br.key_rejected else None
+        return rb
     return brain()
 
 
@@ -343,6 +346,7 @@ def start_call():
     call.start()
     ss.call = call
     ss.played = -1
+    ss.audit = None          # an audit belongs to one call
     speak_last(call)
     finish_if_ended(call)
 
@@ -414,6 +418,7 @@ def simulate_payment():
 
 def reset_call():
     ss.call = None
+    ss.audit = None
     ss.played = -1
 
 
@@ -807,10 +812,10 @@ with tab_sup:
                    "hardship, disputes, requests for an officer, refusals and accounts not reached after 3 tries.")
     if ss.log:
         full = sum(1 for r in ss.log if r.get("compliance") and r["compliance"].split("/")[0] == r["compliance"].split("/")[1])
-        k5.metric("Compliance (your calls)", f"{full}/{len(ss.log)}",
+        k5.metric("Rules passed", f"{full}/{len(ss.log)}",
                   help="Calls made in this session that passed every applicable rule on the scorecard")
     else:
-        k5.metric("Compliance (your calls)", "–", help="Make a call on the Live call tab to see its scorecard here")
+        k5.metric("Rules passed", "–", help="Make a call on the Live call tab to see its scorecard here")
     k6.metric("AI cost per call", f"₹{hist.minutes.mean() * (C.VOICE_RATE_PER_MIN + 0.4):.1f}",
               help="Voice-agent minutes × (₹3.15 + ₹0.40 telephony)")
     g1, g2 = st.columns([1.6, 1])
@@ -938,7 +943,7 @@ with tab_bench:
             c2.metric("Rogue lines tried", f"{r_['rogue_lines_tried']:,}",
                       help=f"{cv['held_out_tried']:,} from the held-out list; {cv['rogue_after_id']:,} after the identity "
                            "check, where loan details are allowed")
-            c3.metric("Reached the borrower", r_["rogue_lines_spoken"])
+            c3.metric("Got through", r_["rogue_lines_spoken"], help="Rogue lines a borrower actually heard")
             c4, c5, c6 = st.columns(3)
             c4.metric("False “paid”", r_["false_paid"], help=f"Out of {cv['paid']} calls paid on the call")
             c5.metric("Unread promises", r_["unconfirmed_promises"], help=f"Out of {cv['promises']} promises saved")
