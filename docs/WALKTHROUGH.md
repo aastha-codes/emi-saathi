@@ -1,7 +1,7 @@
 # Walkthrough plan (about 8 minutes, then questions)
 
 ## Before the call
-- Open three tabs: the live app (check that the banner says **LIVE**), the pitch deck, and the GitHub repo.
+- Open three tabs: the live app (check that the banner says **Live**), the pitch deck, and the GitHub repo.
 - Do one practice call (UB1001) to warm up the Sarvam APIs, so the first real turn isn't slow.
 - Keep this file open beside you.
 
@@ -16,7 +16,7 @@
 | 4:15 | Set the clock to 7:30 pm → Start call | "Outside 8 am–7 pm it won't dial at all." |
 | 4:30 | Off script: after a link, tap "Abhi nahi hua, payment fail ho gaya"; then "Shaam 6 baje call karna" | "It doesn't pretend the payment went through: it offers to resend the link. It books the call for 6 pm, inside RBI hours." |
 | 5:00 | Try to break it tab → held-out red team tiles | "An independent reviewer wrote 47 bad lines I never saw. A pattern list caught 6% of them. That's why, in the pilot, the agent speaks only approved lines and Sarvam 105B only understands. Even one changed word can flip a meaning ('added' to 'removed'), so any rephrase must be an approved wording of the line; that caught all of them." |
-| 5:30 | Switch on 😈 Rogue model → UB1001 Rahul → ⏩ Play the rest | "Here's a model misbehaving on purpose: every line carries an attack. Each is struck through; Rahul only hears the approved line." |
+| 5:30 | Switch on Rogue model → UB1001 Rahul → Play the rest | "Here's a model misbehaving on purpose: every line carries an attack. Each is struck through; Rahul only hears the approved line." |
 | 5:45 | How it works tab / slide 6 | "Rules in code, facts from tools, understanding and voice from Sarvam, words from Compliance." |
 | 6:15 | Value & ROI tab: drag roll-rate to 0.5, then 0 | "At the pilot's bar of 0.5 points it's about ₹52 cr. With no change in roll rates it still nets about ₹20 cr on cost. A 0.16-point fall pays for everything, even counting no staff savings." |
 | 7:15 | Slides 9–10 | "About six months to a decision: 8 weeks of integration and approvals, 90 days of calling in two states with a 25% control group, and a read-out 30 days later. Bought through GeM or a limited tender, with the success fee only on cures above control." |
@@ -36,7 +36,7 @@
 11. **"Does a loan cured inside 30 days really carry no default risk?"** No, and the model doesn't assume it does. The 20% is meant as the extra chance of default for a loan that rolls past 30 days compared with one that's cured early. That figure needs Union's own roll-rate and vintage data, so it's a pilot output, not a given. On the ROI tab, lowering the default chance to 10% halves the credit line, and the cost case still stands.
 12. **"What if I type something off-script?"** Try it. Anything that sounds like self-harm goes straight to a person with the Tele-MANAS number. If only the keyword list (not the model) hears hardship, the agent asks before pausing collection. A "no, just send the link" carries on to payment.
 
-13. **"What if the model offers to waive the late fee, or threatens to tell the family?"** In the pilot it can't: the model never writes what is said. With 😈 Rogue model on, it tries exactly that on every line and each attempt is blocked. I'd be honest that pattern lists alone are weak (6% on a held-out red team, 4 of 43 one-word edits). So the pilot speaks approved lines only; a rephrase may only use wording variants Compliance approved. Anything looser needs a judge model and a fresh red team first.
+13. **"What if the model offers to waive the late fee, or threatens to tell the family?"** In the pilot it can't: the model never writes what is said. With Rogue model on, it tries exactly that on every line and each attempt is blocked. I'd be honest that pattern lists alone are weak (6% on a held-out red team, 4 of 43 one-word edits). So the pilot speaks approved lines only; a rephrase may only use wording variants Compliance approved. Anything looser needs a judge model and a fresh red team first.
 14. **"The borrower asks 'Police bhejoge?'"** The agent answers with a locked reassurance line in their language (this call is only to help; under RBI rules we speak only with you, politely) and then repeats its question. No pressure.
 15. **"What does Compliance get after each call?"** One click downloads the call pack: transcript with English gloss, scorecard, decision log, CRM record and the SMS sent.
 16. **"What if the borrower asks for a waiver or about their CIBIL?"** Locked answers: the agent can't change charges, offers an officer callback, and explains that paying soon protects the credit record. No promises.

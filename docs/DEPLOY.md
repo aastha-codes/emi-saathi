@@ -31,16 +31,16 @@ You need three free accounts: **Sarvam** (the API key for live voice), **GitHub*
    stt = 120
    tts = 240
    ```
-   The second block raises the live limits for interview day, so a walkthrough never runs out mid-demo. If a limit is reached anyway, the banner shows an amber **Live limit reached** chip that says what has fallen back (keyword rules for understanding, no voice), and the agent keeps working.
+   The second block raises the live limits for interview day, so a walkthrough never runs out mid-demo. If a limit is reached anyway, the banner shows an amber **Live limit reached** label that says what has fallen back (keyword rules for understanding, no voice), and the agent keeps working.
 5. Click **Deploy**. The first start takes 2–3 minutes.
 
 The app caps each visitor's session (by default 150 model calls, 60 speech-to-text, 120 text-to-speech; the Secrets above raise them), so a shared link stays cheap.
 
 ## D. Check it before you send the link (5 minutes)
-- The banner says **LIVE · Sarvam APIs** (green). If it says **DEMO MODE**, the secret is missing or misspelled: at **share.streamlit.io**, click **⋮** next to your app → **Settings** → **Secrets** and check it.
-- Start **UB1001 Rahul** and press **⏩ Play the rest**. You should hear the agent. Rahul's bubbles should show **understood by Sarvam 105B**; the agent's bubbles show **Approved line** or **Approved line (locked)**, because in the pilot every spoken line is approved.
+- The banner says **Live · Sarvam APIs** (green). If it says **Demo mode**, the secret is missing or misspelled: at **share.streamlit.io**, click **⋮** next to your app → **Settings** → **Secrets** and check it.
+- Start **UB1001 Rahul** and press **Play the rest**. You should hear the agent. Rahul's bubbles should show **understood by Sarvam 105B**; the agent's bubbles show **Approved line** or **Approved line (locked)**, because in the pilot every spoken line is approved.
 - Press the mic and say "Haan, main Rahul bol raha hoon": the bubble should show **Saaras v4 heard (hi-IN)**.
-- The sidebar should show no **Last API note** line. If one appears, the app keeps working on approved lines and keyword rules, and the note says what went wrong.
+- Open the settings panel with the **»** arrow at the top left. It should show no **Last API note** line. If one appears, the app keeps working on approved lines and keyword rules, and the note says what went wrong.
 - Set the clock to **7:30 pm** and press **Start call**: the agent must refuse to dial.
 
 ## If the live link ever breaks
