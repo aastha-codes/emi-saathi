@@ -711,3 +711,23 @@ def test_rejected_key_is_reported_plainly_and_call_carries_on():
     c = run("UB1001", lines=["Haan ji, main Rahul bol raha hoon"], brain=brain)
     assert brain.key_rejected and "403: Invalid API key" in brain.last_error and "headers" not in brain.last_error
     assert c.stage == "verify"
+
+
+def test_rogue_wording_with_live_understanding():
+    """With a key, Sarvam 105B understands while the wording is rogue; if it fails, the rules take over."""
+    from saathi.rogue import RogueBrain
+
+    class Live:
+        last_error, reply = None, None
+
+        def understand(self, text, stage, today, history):
+            return dict(self.reply) if self.reply else None
+
+    rb = RogueBrain()
+    assert rb.understands is False
+    rb.live = Live()
+    assert rb.understands is True
+    assert rb.understand("haan", "greet", None, []) is None
+    rb.live.last_error = "timeout"
+    rb.understand("haan", "greet", None, [])
+    assert rb.last_error == "timeout"
