@@ -697,3 +697,17 @@ def test_bare_reply_does_not_switch_language_in_live_mode():
 def test_telugu_amount_line_reads_naturally():
     c = run("UB1007", lines=["అవును, నేనే", str(B["UB1007"]["birth_year"])])
     assert "రుణం కి" not in c.turns[-1]["text"]
+
+
+def test_rejected_key_is_reported_plainly_and_call_carries_on():
+    from sarvamai.core.api_error import ApiError
+    from saathi.sarvam import Sarvam
+
+    class Bad:
+        def completions(self, **k):
+            raise ApiError(status_code=403, headers={"date": "x"},
+                           body={"error": {"message": "Invalid API key", "code": "invalid_api_key_error"}})
+    brain = Sarvam("k", client=type("Cl", (), {"chat": Bad()})())
+    c = run("UB1001", lines=["Haan ji, main Rahul bol raha hoon"], brain=brain)
+    assert brain.key_rejected and "403: Invalid API key" in brain.last_error and "headers" not in brain.last_error
+    assert c.stage == "verify"
