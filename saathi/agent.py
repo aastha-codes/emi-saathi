@@ -293,6 +293,8 @@ class Call:
         for k in ("birth_year",):                  # never log or show the identity answer
             if k in slots:
                 slots[k] = "****"
+                if stage_at not in ("verify", "verify2"):       # a model may repeat it later: not an answer, drop it
+                    del slots[k]
         self.turns.append({"role": "user", "text": text, "gloss": None, "lang": detected, "audio": None,
                            "meta": {"intent": nlu["intent"], "slots": slots, "source": nlu.get("source", "rules"),
                                     "stage_at": stage_at}})
