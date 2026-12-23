@@ -32,7 +32,19 @@ class Sarvam:
         self.client = client
         self.used = {"llm": 0, "stt": 0, "tts": 0}
         self.last_error = None
+        self.key_rejected = False
         self.latency = []          # (step, seconds)
+
+    def _why(self, e: Exception) -> str:
+        """A short, readable reason for a failed call. 401/403 also marks the key as rejected."""
+        code, body = getattr(e, "status_code", None), getattr(e, "body", None)
+        if code in (401, 403):
+            self.key_rejected = True
+        err = body.get("error", body) if isinstance(body, dict) else body
+        msg = (err.get("message") or err.get("code")) if isinstance(err, dict) else err
+        if code:
+            return f"Sarvam answered {code}: {str(msg or type(e).__name__)[:140]}"
+        return f"{type(e).__name__}: {str(e)[:140]}"
 
     def _can(self, kind: str) -> bool:
         return self.used[kind] < C.SESSION_LIMITS[kind]
@@ -49,6 +61,7 @@ class Sarvam:
             **extra,
         )
         self.latency.append(("Sarvam 105B", time.time() - t0))
+        self.key_rejected = False
         return _json_from(_content(resp))
 
     # ---------- understanding ----------
@@ -87,7 +100,7 @@ class Sarvam:
         try:
             out = self._chat(msgs, max_tokens=250, temperature=0.0)
         except Exception as e:      # network, auth, quota, bad JSON
-            self.last_error = f"understand: {type(e).__name__}: {str(e)[:160]}"
+            self.last_error = f"understand: {self._why(e)}"
             return None
         if out.get("intent") not in INTENTS:
             self.last_error = f"understand: unknown intent {out.get('intent')!r}"
@@ -140,7 +153,7 @@ class Sarvam:
         try:
             out = self._chat(msgs, max_tokens=500, temperature=0.3)
         except Exception as e:
-            self.last_error = f"phrase: {type(e).__name__}: {str(e)[:160]}"
+            self.last_error = f"phrase: {self._why(e)}"
             return None
         if not isinstance(out.get("reply"), str) or not out["reply"].strip():
             self.last_error = "phrase: empty reply"
@@ -164,7 +177,7 @@ class Sarvam:
             return self._chat([{"role": "system", "content": sys}, {"role": "user", "content": convo}],
                               max_tokens=2000, model=C.AUDIT_MODEL, temperature=0.0, reasoning_effort="low")
         except Exception as e:
-            self.last_error = f"audit: {type(e).__name__}: {str(e)[:160]}"
+            self.last_error = f"audit: {self._why(e)}"
             return None
 
     # ---------- speech ----------
@@ -182,7 +195,7 @@ class Sarvam:
             except Exception:       # retry once without the optional key terms
                 r = self.client.speech_to_text.transcribe(**kwargs)
         except Exception as e:
-            self.last_error = f"transcribe: {type(e).__name__}: {str(e)[:160]}"
+            self.last_error = f"transcribe: {self._why(e)}"
             return None
         self.latency.append(("Saaras v4", time.time() - t0))
         return {"text": (r.transcript or "").strip(), "language": r.language_code}
@@ -205,9 +218,10 @@ class Sarvam:
                                                        model=model, enable_preprocessing=True)
                 audio = join_wavs([base64.b64decode(a) for a in r.audios])
                 self.latency.append(("Bulbul", time.time() - t0))
+                self.key_rejected = False
                 return audio
             except Exception as e:
-                self.last_error = f"speak ({model}/{speaker}): {type(e).__name__}: {str(e)[:160]}"
+                self.last_error = f"speak ({model}/{speaker}): {self._why(e)}"
         return None
 
 
