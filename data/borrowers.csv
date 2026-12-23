@@ -1,0 +1,13 @@
+loan_id,name,gender,language,state,branch,loan_type,loan_type_label,emi,days_past_due,late_fee,birth_year,past_bounces,calls_today,phone_masked,account_masked,scenario
+UB1001,Rahul Verma,M,hi-IN,Uttar Pradesh,Lucknow Hazratganj,personal,Personal loan,8450,6,295,1988,1,0,+91 9XXXX X6305,XXXX XXXX 3471,Hinglish: promises to pay on Friday
+UB1002,Lakshmi Reddy,F,te-IN,Telangana,Hyderabad Ameerpet,vehicle,Vehicle loan,6120,4,0,1991,0,0,+91 9XXXX X7468,XXXX XXXX 1791,Telugu: pays now by UPI link
+UB1003,Sunita Devi,F,hi-IN,Uttar Pradesh,Varanasi Lanka,mudra,Mudra loan (PMMY),3890,12,295,1979,2,1,+91 9XXXX X2186,XXXX XXXX 9779,Hindi: lost her job (hardship)
+UB1004,Mohan Kumar,M,hi-IN,Uttar Pradesh,Kanpur Civil Lines,vehicle,Vehicle loan,7210,9,295,1984,1,0,+91 9XXXX X2542,XXXX XXXX 6991,Wife answers (third party)
+UB1005,Arjun Nair,M,en-IN,Telangana,Hyderabad Gachibowli,personal,Personal loan,11250,3,0,1993,0,0,+91 9XXXX X1950,XXXX XXXX 9313,English: asks if it is a robot or a scam
+UB1006,Fatima Shaikh,F,hi-IN,Uttar Pradesh,Lucknow Aminabad,msme,MSME term loan,18400,8,590,1985,0,0,+91 9XXXX X4517,XXXX XXXX 1614,Says she already paid (dispute)
+UB1007,Srinivas Rao,M,te-IN,Andhra Pradesh,Vijayawada MG Road,msme,MSME term loan,22650,15,590,1976,3,2,+91 9XXXX X2408,XXXX XXXX 8104,Telugu: wants to pay next month (outside policy)
+UB1008,Pooja Yadav,F,hi-IN,Uttar Pradesh,Prayagraj Civil Lines,personal,Personal loan,5600,2,0,1996,0,0,+91 9XXXX X7851,XXXX XXXX 2144,Hindi: asks for a human officer
+UB1009,Venkatesh Goud,M,te-IN,Telangana,Warangal Hanamkonda,mudra,Mudra loan (PMMY),4250,7,295,1982,1,3,+91 9XXXX X4943,XXXX XXXX 2486,Already called 3 times today (cap)
+UB1010,Neha Gupta,F,en-IN,Uttar Pradesh,Noida Sector 18,vehicle,Vehicle loan,9875,5,295,1990,0,0,+91 9XXXX X7955,XXXX XXXX 1968,English: pays now
+UB1011,Ramesh Chandra,M,hi-IN,Uttar Pradesh,Gorakhpur Golghar,msme,MSME term loan,14300,24,590,1971,2,0,+91 9XXXX X3028,XXXX XXXX 4657,Hindi: partial payment
+UB1012,Anitha Kumari,F,te-IN,Andhra Pradesh,Guntur Brodipet,personal,Personal loan,7340,11,295,1987,1,0,+91 9XXXX X2013,XXXX XXXX 7499,Telugu: hospital (hardship)
