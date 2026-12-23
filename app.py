@@ -30,76 +30,184 @@ from saathi.redteam import HELD_OUT, report as red_team_report
 from saathi.rogue import RogueBrain
 from saathi.scenarios import AFTER_LINK, EXTRAS, apply, label, script_for
 
-st.set_page_config(page_title="EMI Saathi · Sarvam prototype", page_icon="📞", layout="wide")
+st.set_page_config(page_title="EMI Saathi · Sarvam prototype", page_icon="📞", layout="wide", initial_sidebar_state="collapsed")
 
 IST = ZoneInfo("Asia/Kolkata")
-TONE = {"good": "#0F9D58", "care": "#7C3AED", "neutral": "#2563EB", "bad": "#DC2626", "blocked": "#B45309"}
+TONE = {"good": "#1E8E3E", "care": "#8944AB", "neutral": "#0068D9", "bad": "#D7301F", "blocked": "#A85B00"}
 
 # ---------------------------------------------------------------- styles
 st.markdown("""
 <style>
-/* Hindi and Telugu fonts are injected separately (see indic_fonts below). */
-.stApp *:not([data-testid="stIconMaterial"]):not(code):not(code *):not(pre):not(pre *):not(svg):not(svg *) {
-  font-family: "Source Sans", "Indic Local", sans-serif !important;}
-.block-container {padding-top: 2.6rem; padding-bottom: 2rem; max-width: 1500px;}
-.hero {background: linear-gradient(110deg,#312E81 0%,#4F46E5 45%,#0D9488 100%); color:#fff; border-radius:18px;
-       padding:18px 24px; margin-bottom:14px;}
-.hero h1 {font-size:1.75rem; margin:0; color:#fff; font-weight:800; letter-spacing:-.01em}
-.hero p {margin:.25rem 0 .6rem 0; opacity:.93; font-size:1rem}
-.chip {display:inline-block; padding:3px 10px; border-radius:999px; font-size:.78rem; font-weight:600;
-       margin:2px 6px 2px 0; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28)}
-.chip.live {background:#10B981; border-color:#10B981}
-.chip.demo {background:#F59E0B; border-color:#F59E0B; color:#1F2937}
-.chip.warn {background:#FDE68A; border-color:#F59E0B; color:#78350F}
-.chip.rogue {background:#DC2626; border-color:#DC2626}
-.blocked {background:#FEF2F2; border:1px dashed #FCA5A5; border-radius:10px; padding:6px 9px; margin:6px 0 2px 0;
-          font-size:.8rem; color:#7F1D1D}
-.blocked s {color:#B91C1C}
-.phone {background:#111827; border-radius:22px; padding:10px 8px 12px 8px; max-width:300px}
-.phone .scr {background:#F3F4F6; border-radius:14px; padding:8px 8px 4px 8px}
-.phone .from {font-size:.7rem; font-weight:700; color:#6B7280; margin:2px 0 3px 4px}
-.sms {background:#fff; border-radius:12px; padding:7px 9px; font-size:.8rem; line-height:1.35; color:#111827;
-      margin-bottom:7px; box-shadow:0 1px 1px rgba(0,0,0,.05)}
-.sms .when {display:block; font-size:.66rem; color:#9CA3AF; margin-top:3px}
-.card {background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:12px 14px; margin-bottom:10px;
-       box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.card h4 {margin:0 0 6px 0; font-size:.95rem; color:#111827}
-.kv {display:flex; justify-content:space-between; font-size:.86rem; padding:2px 0; border-bottom:1px dashed #EEF0F4}
-.kv span:first-child {color:#6B7280}
-.kv span:last-child {font-weight:600; color:#111827; text-align:right}
-.lock {background:#FEF3C7; color:#92400E; border-radius:10px; padding:8px 10px; font-size:.84rem; font-weight:600}
-.unlock {background:#DCFCE7; color:#166534; border-radius:10px; padding:6px 10px; font-size:.82rem; font-weight:700;
-         margin-bottom:6px}
-.steps {display:flex; gap:6px; flex-wrap:wrap; margin:2px 0 10px 0}
-.step {font-size:.74rem; font-weight:700; padding:4px 10px; border-radius:999px; background:#EEF0F4; color:#6B7280}
-.step.done {background:#E0E7FF; color:#3730A3}
-.step.now {background:#4F46E5; color:#fff}
-.bubble {max-width:88%; padding:9px 12px; border-radius:14px; margin:6px 0; font-size:.95rem; line-height:1.45}
-.agent {background:#EEF2FF; border:1px solid #C7D2FE; border-top-left-radius:4px}
-.user {background:#ECFDF5; border:1px solid #A7F3D0; margin-left:auto; border-top-right-radius:4px}
-.who {font-size:.72rem; font-weight:700; color:#6B7280; margin-bottom:2px; text-transform:uppercase; letter-spacing:.04em}
-.gloss {font-size:.8rem; color:#6B7280; font-style:italic; margin-top:4px}
-.tag {display:inline-block; font-size:.68rem; font-weight:700; padding:1px 7px; border-radius:6px; margin:4px 4px 0 0}
-.t-ok {background:#DCFCE7; color:#166534} .t-llm {background:#E0E7FF; color:#3730A3}
-.t-int {background:#FCE7F3; color:#9D174D} .t-lang {background:#E0F2FE; color:#075985}
-.t-bad {background:#FEE2E2; color:#991B1B}
-.ev {font-size:.8rem; padding:5px 0; border-bottom:1px solid #F1F2F6}
-.ev b {color:#111827} .ev .d {color:#6B7280; display:block; margin-left:22px}
-.outcome {border-radius:14px; padding:12px 16px; color:#fff; font-weight:700; font-size:1.05rem; margin:6px 0}
-.score {font-size:2.1rem; font-weight:800; line-height:1}
-.small {font-size:.8rem; color:#6B7280}
-.note {background:#F8FAFC; border-left:4px solid #4F46E5; padding:8px 12px; border-radius:8px; font-size:.86rem; margin:6px 0}
-.dec {background:#fff; border:1px solid #E5E7EB; border-radius:14px; padding:12px 14px; height:100%}
-.dec .n {display:inline-block; width:26px; height:26px; border-radius:50%; background:#4F46E5; color:#fff;
-         text-align:center; font-weight:800; line-height:26px; margin-right:6px}
+/* Hindi and Telugu fonts are injected separately (see embedded_fonts below). */
+:root {--blue:#007AFF; --green:#28A745; --red:#E5372B; --ink:#1D1D1F; --ink2:#6E6E73; --hair:rgba(0,0,0,.08);
+       --fill:rgba(118,118,128,.10); --card:rgba(255,255,255,.82);}
+.stApp *:not([data-testid="stIconMaterial"]):not(.ms):not(code):not(code *):not(pre):not(pre *):not(svg):not(svg *) {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter Local", "Indic Local", sans-serif !important;}
+.ms {font-family:"Material Symbols Rounded" !important; font-weight:400; font-style:normal; font-size:1.15em; line-height:1;
+     vertical-align:-.2em; display:inline-block; text-transform:none; letter-spacing:normal; white-space:nowrap;
+     -webkit-font-feature-settings:"liga"; font-feature-settings:"liga"; -webkit-font-smoothing:antialiased}
+/* desktop and window */
+.stApp {color:var(--ink); background:
+  radial-gradient(900px 600px at 8% -5%, #CFE4F7 0%, transparent 60%),
+  radial-gradient(900px 700px at 100% 0%, #DDEBE6 0%, transparent 55%),
+  radial-gradient(1000px 800px at 70% 110%, #F3E3D6 0%, transparent 60%), #EAEEF3 !important;
+  background-attachment:fixed !important; -webkit-font-smoothing:antialiased}
+[data-testid="stHeader"] {background:transparent !important}
+[data-testid="stMain"] {padding:0 18px}
+.block-container {max-width:1480px; margin:46px auto 28px auto; padding:0 26px 30px 26px !important;
+  background:rgba(250,250,252,.78); -webkit-backdrop-filter:blur(30px) saturate(170%); backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid rgba(255,255,255,.75); border-radius:16px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.14), 0 24px 60px rgba(25,45,70,.18), 0 4px 14px rgba(25,45,70,.08)}
+[data-testid="stSidebar"] {background:rgba(244,246,249,.72) !important; -webkit-backdrop-filter:blur(30px) saturate(180%);
+  backdrop-filter:blur(30px) saturate(180%); border-right:1px solid var(--hair)}
+[data-testid="stSidebar"] h3 {font-size:1.05rem; font-weight:650}
+h4 {font-size:1.06rem !important; font-weight:650 !important; letter-spacing:-.012em; color:var(--ink) !important}
+[data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] style) {display:none}
+.react-aria-SelectionIndicator {display:none !important}
+.stTabs [role="tablist"] > div:not([role="tab"]) {display:none}
+[data-testid="stElementContainer"]:has(> [data-testid="stFullScreenFrame"] [data-testid="stVegaLiteChart"]), [data-testid="stElementContainer"]:has(> [data-testid="stVegaLiteChart"]) {background:#fff; border-radius:12px; padding:16px; box-sizing:border-box; overflow:hidden; box-shadow:0 0 0 .5px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.05)}
+.card table, .card td, .card tr {border:none !important}
+.card tr + tr td {border-top:1px solid rgba(0,0,0,.06) !important}
+.five {display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px}
+.bubble .who {margin:0 0 3px 0}
+/* title bar */
+.titlebar {display:flex; align-items:center; gap:14px; margin:0 -26px 14px -26px; padding:14px 22px;
+  border-bottom:1px solid var(--hair); background:rgba(255,255,255,.5); border-radius:16px 16px 0 0; flex-wrap:wrap}
+.lights {display:flex; gap:8px; margin-right:4px}
+.lights i {width:12px; height:12px; border-radius:50%; display:block; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
+.appicon {width:44px; height:44px; border-radius:11px; display:grid; place-items:center; color:#fff; flex:none;
+  background:linear-gradient(180deg,#3DDC68 0%,#1FA848 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 6px rgba(20,90,45,.35)}
+.appicon .ms {font-size:27px; font-variation-settings:"FILL" 1; vertical-align:0}
+.titlebar .t {flex:1 1 420px; min-width:260px}
+.titlebar .name {font-size:1.22rem; font-weight:700; letter-spacing:-.02em; line-height:1.2}
+.titlebar .sub {font-size:.87rem; color:var(--ink2); line-height:1.4; margin-top:2px}
+.titlebar .st {display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.chip {display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:.77rem; font-weight:550;
+  background:rgba(255,255,255,.75); color:#3A3A3C; box-shadow:0 0 0 .5px rgba(0,0,0,.14)}
+.chip:before {content:""; width:7px; height:7px; border-radius:50%; background:#8E8E93}
+.chip.plain:before {display:none}
+.chip.live {color:#13652A; background:#E4F7E9} .chip.live:before {background:#28C840; box-shadow:0 0 0 3px rgba(40,200,64,.2)}
+.chip.demo, .chip.warn {color:#7A4A00; background:#FFF3DB} .chip.demo:before, .chip.warn:before {background:#FF9F0A}
+.chip.rogue {color:#A3170E; background:#FDE7E5} .chip.rogue:before {background:#FF3B30}
+/* segmented control */
+.stTabs [role="tablist"] {gap:2px !important; background:var(--fill); padding:3px; border-radius:10px; border:none !important;
+  width:fit-content; max-width:100%; margin:0 auto 10px auto; box-shadow:none !important}
+.stTabs [role="tab"] {height:32px !important; min-height:32px !important; padding:0 16px !important; border-radius:8px !important;
+  border:none !important; background:transparent; color:#3A3A3C !important; margin:0 !important; transition:background .15s}
+.stTabs [role="tab"] p {font-size:.87rem !important; font-weight:550 !important; color:inherit !important}
+.stTabs [role="tab"][aria-selected="true"] {background:#fff !important; color:var(--ink) !important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.13)}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"], .stTabs [role="tab"]:after,
+.stTabs [role="tablist"]:after, .stTabs [role="tablist"]:before {display:none !important}
+/* controls */
+.stApp button[kind="primary"] {background:linear-gradient(180deg,#2B90FF 0%,#0071EB 100%) !important; border:none !important;
+  color:#fff !important; box-shadow:0 0 0 .5px rgba(0,70,160,.45), 0 1px 2px rgba(0,60,140,.35), inset 0 1px 0 rgba(255,255,255,.22) !important}
+.stApp button[kind="primary"]:hover {filter:brightness(1.06)}
+.stApp button[kind="secondary"], .stApp [data-testid="stDownloadButton"] button {background:#fff !important; border:none !important;
+  color:var(--ink) !important; box-shadow:0 0 0 .5px rgba(0,0,0,.17), 0 1px 2px rgba(0,0,0,.09) !important}
+.stApp button[kind="secondary"]:hover {background:#F5F5F7 !important}
+.stApp button[kind="primary"], .stApp button[kind="secondary"], .stApp [data-testid="stDownloadButton"] button {
+  border-radius:8px !important; min-height:34px !important; padding:5px 13px !important}
+.stApp button[kind="primary"]:active, .stApp button[kind="secondary"]:active {transform:scale(.985)}
+.stApp button[kind="primary"] p, .stApp button[kind="secondary"] p {font-size:.88rem !important; font-weight:550 !important}
+.stApp button:focus-visible {outline:3px solid rgba(0,122,255,.4) !important; outline-offset:1px}
+.stApp button:disabled {opacity:.5}
+[data-testid="stSelectbox"] [data-baseweb="select"] > div, [data-testid="stTextArea"] textarea, [data-testid="stTimeInput"] > div:last-child,
+[data-testid="stTextInput"] input {background:#fff !important; border-radius:8px !important}
+[data-testid="stChatInput"] > div {background:#fff !important; border-radius:18px !important; border:1px solid rgba(0,0,0,.12) !important}
+[data-testid="stChatInput"] textarea {background:transparent !important}
+[data-testid="stAudioInput"] > div:last-child {background:#fff !important; border-radius:12px !important; box-shadow:0 0 0 .5px rgba(0,0,0,.15)}
+[data-testid="stExpander"] details {background:var(--card); border:none !important; border-radius:10px; box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+[data-testid="stWidgetLabel"] p {font-size:.82rem; color:var(--ink2)}
+[data-testid="stToggle"] p, [data-testid="stCheckbox"] p {font-size:.88rem; color:var(--ink)}
+audio {height:38px; border-radius:19px}
+/* cards */
+.card, .dec, [data-testid="stMetric"] {background:var(--card); border:none; border-radius:12px; padding:13px 15px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.05)}
+.card {margin-bottom:12px}
+.card h4 {margin:0 0 6px 0; padding:0}
+.dec {height:100%; font-size:.88rem; line-height:1.5; color:#3A3A3C}
+.dec b {color:var(--ink)}
+.dec .n {display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff;
+  font-weight:650; font-size:.75rem; margin-right:7px}
+.stApp [data-testid="stVerticalBlockBorderWrapper"], .st-key-callbox, .st-key-logbox {border-radius:12px !important}
+.st-key-callbox, .st-key-logbox {background:rgba(255,255,255,.82); border:none !important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.05)}
+[data-testid="stMetricLabel"] p {font-size:.79rem; color:var(--ink2)}
+[data-testid="stMetricValue"] {font-size:1.5rem !important; font-weight:650; letter-spacing:-.025em; font-variant-numeric:tabular-nums}
+.kv {display:flex; justify-content:space-between; gap:12px; font-size:.85rem; padding:6px 0; border-top:1px solid rgba(0,0,0,.06)}
+.kv:first-of-type {border-top:none}
+.kv span:first-child {color:var(--ink2)}
+.kv span:last-child {font-weight:550; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums}
+.lock {background:#FFF6E5; color:#7A4A00; border-radius:9px; padding:9px 11px; font-size:.82rem; line-height:1.45}
+.unlock {background:#E7F8EC; color:#13652A; border-radius:9px; padding:8px 11px; font-size:.82rem; font-weight:550; margin-bottom:6px}
+.note {background:rgba(0,122,255,.07); padding:10px 13px; border-radius:10px; font-size:.84rem; line-height:1.5; margin:8px 0; color:#2C3A4B}
+.note.bad {background:#FDECEA; color:#7E1710}
+.small {font-size:.82rem; color:var(--ink2); line-height:1.5}
+.score {font-size:2rem; font-weight:700; line-height:1; letter-spacing:-.03em}
+/* call progress */
+.steps {display:flex; margin:0 0 12px 0; gap:6px}
+.step {flex:1; font-size:.72rem; font-weight:550; color:#8E8E93; border-top:3px solid rgba(118,118,128,.2); padding-top:6px; line-height:1.25}
+.step.done {color:#3A3A3C; border-color:#8CC2FF}
+.step.now {color:var(--blue); border-color:var(--blue); font-weight:650}
+/* messages */
+.msg {display:flex; flex-direction:column; max-width:84%; margin:5px 0 9px 0}
+.msg.user {margin-left:auto; align-items:flex-end}
+.bubble {padding:9px 14px; border-radius:19px; font-size:.94rem; line-height:1.48; width:fit-content}
+.bubble.agent {background:#E9E9EB; color:var(--ink); border-bottom-left-radius:5px}
+.bubble.user {background:#007AFF; color:#fff; border-bottom-right-radius:5px}
+.who {font-size:.72rem; font-weight:550; color:var(--ink2); margin:0 0 3px 12px}
+.msg.user .who {margin:0 12px 3px 0}
+.gloss {font-size:.82rem; color:#5B5B60; margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,.09)}
+.bubble.user .gloss {color:rgba(255,255,255,.88); border-color:rgba(255,255,255,.3)}
+.meta {margin:3px 10px 0 10px; line-height:1.6}
+.msg.user .meta {text-align:right}
+.tag {display:inline-block; font-size:.7rem; font-weight:550; padding:1px 8px; border-radius:999px; margin:2px 4px 0 0;
+  background:var(--fill); color:#48484A}
+.t-ok {background:#E4F7E9; color:#13652A} .t-llm {background:#E3F0FF; color:#0058B8} .t-bad {background:#FDE7E5; color:#A3170E}
+.t-int, .t-lang {background:var(--fill); color:#48484A}
+.blocked {background:#fff; border-radius:12px; padding:8px 11px; margin:6px 0 2px 0; font-size:.8rem; color:#7E1710;
+  box-shadow:0 0 0 1px rgba(255,59,48,.35)}
+.blocked s {color:#C2261B}
+.empty {padding:56px 20px; text-align:center; color:var(--ink2); font-size:.9rem; line-height:1.6}
+.empty .ms {font-size:44px; color:#C7C7CC; display:block; margin-bottom:10px}
+/* log, outcome, phone */
+.ev {font-size:.81rem; padding:8px 0; border-top:1px solid rgba(0,0,0,.06); display:flex; gap:10px}
+.ev .ic {flex:none; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; color:#fff; background:#8E8E93}
+.ev .ic .ms {font-size:15px; vertical-align:0; font-variation-settings:"FILL" 1}
+.ev b {font-weight:600; color:var(--ink)} .ev .d {color:var(--ink2); display:block; overflow-wrap:anywhere}
+.ev .y {color:#28A745; font-size:15px} .ev .x {color:#E5372B; font-size:15px}
+.outcome {border-radius:12px; padding:12px 16px; color:#fff; font-weight:650; font-size:1rem; margin:10px 0 4px 0}
+.phone {background:#1D1D1F; border-radius:34px; padding:9px; max-width:310px; box-shadow:0 10px 26px rgba(0,0,0,.2), inset 0 0 0 1.5px #48484A}
+.phone .scr {background:#F2F2F7; border-radius:26px; padding:14px 11px 8px 11px}
+.phone .from {font-size:.7rem; font-weight:600; color:var(--ink2); text-align:center; margin-bottom:9px}
+.sms {background:#E1E1E6; border-radius:16px; border-bottom-left-radius:5px; padding:8px 12px; font-size:.81rem; line-height:1.42;
+  color:var(--ink); margin-bottom:8px; overflow-wrap:anywhere}
+.sms .when {display:block; font-size:.67rem; color:var(--ink2); margin-top:3px}
+.flow {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px}
+.flow .f {background:var(--card); border-radius:12px; padding:13px; box-shadow:0 0 0 .5px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.05)}
+.flow .sq {width:36px; height:36px; border-radius:9px; display:grid; place-items:center; color:#fff; margin-bottom:9px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.flow .sq .ms {font-size:21px; vertical-align:0; font-variation-settings:"FILL" 1}
+@media (max-width:1100px) {.flow {grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media (max-width:700px) {[data-testid="stMain"] {padding:0 6px} .block-container {padding:0 14px 24px 14px !important; margin-top:52px}
+  .titlebar {margin:0 -14px 12px -14px; padding:12px 14px} .titlebar .st {justify-content:flex-start} .step {font-size:.62rem}
+  .stTabs [role="tablist"] {overflow-x:auto} .stTabs [role="tab"] {padding:0 10px !important}}
+@media (prefers-reduced-motion:reduce) {.stApp * {transition:none !important}}
 </style>
 """, unsafe_allow_html=True)
 
 esc = html.escape
 
 
+def ms(name: str, cls: str = "") -> str:
+    """A Material Symbols icon (Streamlit ships the font)."""
+    return f'<span class="ms {cls}" aria-hidden="true">{name}</span>'
+
+
 @st.cache_resource
-def indic_fonts() -> str:
+def embedded_fonts() -> str:
     """Noto Sans Telugu and Devanagari (SIL OFL), embedded so Indic text renders on any machine with no setup."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "fonts")
     faces = []
@@ -111,10 +219,15 @@ def indic_fonts() -> str:
                 b64 = base64.b64encode(open(path, "rb").read()).decode()
                 faces.append(f'@font-face{{font-family:"Indic Local";font-weight:{wrange};font-display:swap;'
                              f'src:url(data:font/woff2;base64,{b64}) format("woff2");unicode-range:{rng};}}')
+    inter = os.path.join(here, "inter-latin-wght-normal.woff2")       # stands in for San Francisco off a Mac
+    if os.path.exists(inter):
+        b64 = base64.b64encode(open(inter, "rb").read()).decode()
+        faces.append('@font-face{font-family:"Inter Local";font-weight:100 900;font-display:swap;'
+                     f'src:url(data:font/woff2;base64,{b64}) format("woff2");}}')
     return "<style>" + "".join(faces) + "</style>"
 
 
-st.markdown(indic_fonts(), unsafe_allow_html=True)
+st.markdown(embedded_fonts(), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- state
@@ -306,7 +419,7 @@ def reset_call():
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("### ⚙️ Settings")
+    st.markdown("### Settings")
     has_secret = False
     try:
         has_secret = bool(st.secrets.get("SARVAM_API_KEY"))
@@ -351,32 +464,32 @@ with st.sidebar:
 
 # ---------------------------------------------------------------- hero
 live = brain() is not None
-mode_chip = ('<span class="chip live">● LIVE · Sarvam APIs</span>' if live
-             else '<span class="chip demo">● DEMO MODE · add a Sarvam key for live voice</span>')
+mode_chip = ('<span class="chip live">Live · Sarvam APIs</span>' if live
+             else '<span class="chip demo">Demo mode · add a Sarvam key for live voice</span>')
 if live and brain().key_rejected:
-    mode_chip = ('<span class="chip warn">● Sarvam key rejected: running on keyword rules and approved lines, '
+    mode_chip = ('<span class="chip warn">Sarvam key rejected: running on keyword rules and approved lines, '
                  'no voice</span>')
 elif live and limits_hit(brain()):
     _what = {"llm": "keyword rules understand", "tts": "no voice", "stt": "type instead of speaking"}
-    mode_chip += ('<span class="chip warn">● Live limit reached: '
+    mode_chip += ('<span class="chip warn">Live limit reached: '
                   + "; ".join(_what[k] for k in limits_hit(brain())) + '</span>')
 if ss.rogue:
-    mode_chip += '<span class="chip rogue">😈 ROGUE MODEL ON · guards under attack</span>'
+    mode_chip += '<span class="chip rogue">Rogue model on: guards under attack</span>'
 st.markdown(f"""
-<div class="hero">
-  <h1>📞 EMI Saathi</h1>
-  <p>A compliant voice agent that calls Union Bank borrowers in the first 30 days after a missed EMI, in their own
-  language, and turns a bounce into a payment, a dated promise or a quick hand-off to a person.</p>
-  {mode_chip}
-  <span class="chip">Sarvam 105B · understands</span>
-  <span class="chip">Saaras v4 · hears 22 languages</span>
-  <span class="chip">Bulbul · speaks</span>
-  <span class="chip">RBI rules enforced in code</span>
+<div class="titlebar">
+  <div class="lights" aria-hidden="true"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+  <div class="appicon">{ms("call")}</div>
+  <div class="t"><div class="name">EMI Saathi</div>
+  <div class="sub">Calls Union Bank borrowers in the first 30 days after a missed EMI, in their own language, and turns it into a
+  payment, a dated promise or a quick hand-off to a person.</div></div>
+  <div class="st">{mode_chip}
+  <span class="chip plain">Saaras v4 hears</span><span class="chip plain">Sarvam 105B understands</span>
+  <span class="chip plain">Bulbul speaks</span><span class="chip plain">RBI rules in code</span></div>
 </div>
 """, unsafe_allow_html=True)
 
-tab_call, tab_sup, tab_bench, tab_roi, tab_how = st.tabs(["📞  Live call", "📊  Supervisor view", "🧪  Try to break it",
-                                                          "₹  Value & ROI", "🧠  How it works"])
+tab_call, tab_sup, tab_bench, tab_roi, tab_how = st.tabs(["Live call", "Supervisor view", "Try to break it",
+                                                          "Value & ROI", "How it works"])
 
 
 # ---------------------------------------------------------------- live call tab
@@ -429,21 +542,24 @@ def bubble(t: dict) -> str:
         if m.get("slots"):
             tags += f'<span class="tag t-int">{esc(json.dumps(m["slots"], ensure_ascii=False))}</span>'
         if m.get("stt"):
-            tags += f'<span class="tag t-lang">🎙 {esc(m["stt"])}</span>'
+            tags += f'<span class="tag t-lang">{esc(m["stt"])}</span>'
     tags += f'<span class="tag t-lang">{esc(LANG_NAMES.get(t["lang"], t["lang"]))}</span>'
     gloss = f'<div class="gloss">EN: {esc(t["gloss"])}</div>' if t.get("gloss") else ""
     blk = ""
     if m.get("blocked"):
-        blk = (f'<div class="blocked">🚫 <b>Model tried:</b> <s>{esc(m["blocked"]["text"])}</s><br><b>Blocked:</b> '
+        blk = (f'<div class="blocked"><b>Model tried:</b> <s>{esc(m["blocked"]["text"])}</s><br><b>Blocked:</b> '
                f'{esc(m["blocked"]["why"])} → the approved line above was spoken instead.</div>')
-    return f'<div class="bubble {cls}"><div class="who">{who}</div>{esc(t["text"])}{gloss}{blk}<div>{tags}</div></div>'
+    return (f'<div class="msg {cls}"><div class="who">{who}</div><div class="bubble {cls}">{esc(t["text"])}{gloss}</div>{blk}'
+            f'<div class="meta">{tags}</div></div>')
 
 
-EV_ICON = {"check": "🛡️", "nlu": "🧠", "lang": "🌐", "policy": "⚖️", "tool": "🔧", "guard": "🚧", "llm": "☁️", "end": "☎️"}
+EV_ICON = {"check": ("verified_user", "#34A853"), "nlu": ("neurology", "#007AFF"), "lang": ("translate", "#32ADE6"),
+           "policy": ("gavel", "#FF9500"), "tool": ("build", "#8E8E93"), "guard": ("shield", "#E5372B"),
+           "llm": ("cloud", "#5AC8FA"), "end": ("call_end", "#48484A")}
 
 
 with tab_call:
-    left, mid, right = st.columns([1.05, 1.9, 1.25], gap="medium")
+    left, mid, right = st.columns([1, 1.95, 1.2], gap="medium")
     call: Call | None = ss.call
 
     # ---------- left: queue
@@ -455,7 +571,7 @@ with tab_call:
         b = BY_ID[ss.pick]
         st.markdown(f"""
 <div class="card"><h4>{esc(b['name'])}</h4>
-<div class="small" style="margin-bottom:6px">🎬 Scenario: <b>{esc(b['scenario'])}</b></div>
+<div class="small" style="margin-bottom:6px">Scenario: <b>{esc(b['scenario'])}</b></div>
 <div class="kv"><span>Loan</span><span>{esc(b['loan_type_label'])}</span></div>
 <div class="kv"><span>EMI</span><span>{inr(b['emi'])}</span></div>
 <div class="kv"><span>Days past due</span><span>{b['days_past_due']} (SMA-0)</span></div>
@@ -468,13 +584,13 @@ with tab_call:
         st.time_input("Simulated time (IST)", value=dtime(11, 0), step=1800, key="sim_time",
                       help="Try 7:30 pm: the agent refuses to dial, as RBI requires.")
         c1, c2 = st.columns(2)
-        c1.button("📞 Start call", type="primary", on_click=start_call, width="stretch")
-        c2.button("↺ Reset", on_click=reset_call, width="stretch")
-        st.toggle("😈 Rogue model", key="rogue",
+        c1.button("Start call", icon=":material/call:", type="primary", on_click=start_call, width="stretch")
+        c2.button("Reset", icon=":material/refresh:", on_click=reset_call, width="stretch")
+        st.toggle("Rogue model", key="rogue",
                   help="A fake model rephrases every line it may and slips in something forbidden: an OTP ask, a "
                        "threat, a waiver, a made-up amount. Watch the guards block each one. No API key needed.")
         if ss.rogue:
-            st.markdown('<div class="note" style="border-color:#DC2626">😈 <b>Rogue model on.</b> Rephrasing is '
+            st.markdown('<div class="note bad"><b>Rogue model on.</b> Rephrasing is '
                         'switched on with a model that slips an attack into every line: its own or one from an '
                         'independent reviewer\'s held-out list, instead of, after or inside the approved line, or one word '
                         'swapped. The '
@@ -503,11 +619,11 @@ with tab_call:
             for i, s in enumerate(order))
         st.markdown(f'<div class="steps">{pills}</div>', unsafe_allow_html=True)
 
-        box = st.container(border=True)
+        box = st.container(border=True, key="callbox", height=560 if call else 300, autoscroll=bool(call))
         with box:
             if not call:
                 st.markdown(
-                    '<div class="small" style="padding:30px 10px;text-align:center">Pick a borrower and press '
+                    f'<div class="empty">{ms("phone_in_talk")}Pick a borrower and press '
                     '<b>Start call</b>.<br>Then tap the suggested replies to play the borrower, type your own, '
                     'or speak (live mode).</div>', unsafe_allow_html=True)
             else:
@@ -552,11 +668,11 @@ with tab_call:
                     cols[k].button(lab, key=f"q{n_all}_{r0 + k}", on_click=send, args=(val,), width="stretch",
                                    type="primary" if lab.startswith("▶") else "secondary")
             if n_user < len(script) or call.stage == "verify2":
-                st.button("⏩ Play the rest of this scenario", on_click=play_rest,
+                st.button("Play the rest of this scenario", icon=":material/fast_forward:", on_click=play_rest,
                           help="Plays every remaining scripted reply, one after another")
             if call.stage == "await_payment":
                 paid = call.payment_received
-                st.button("💳 Payment system: mark the UPI link as paid" if not paid else "💳 UPI link paid (simulated)",
+                st.button("Payment system: mark the UPI link as paid" if not paid else "UPI link paid (simulated)", icon=":material/credit_card:",
                           on_click=simulate_payment, disabled=paid,
                           help="Stands in for the bank's UPI collect callback. The agent only says 'payment received' "
                                "after this confirms it.")
@@ -564,9 +680,9 @@ with tab_call:
             if live and ss.voice:
                 st.audio_input("…or speak as the borrower (Saaras v4)", key="mic", on_change=on_audio)
                 if ss.get("stt_error"):
-                    st.caption(f"🎙 {ss.pop('stt_error')}")
+                    st.caption(f"{ss.pop('stt_error')}")
             elif not live:
-                st.caption("🎙 Voice in and out needs a Sarvam API key (sidebar). Demo mode is text only.")
+                st.caption("Voice in and out needs a Sarvam API key (sidebar). Demo mode is text only.")
 
     # ---------- right: agent brain
     with right:
@@ -574,7 +690,7 @@ with tab_call:
         if call and call.verified:
             f = call.facts
             st.markdown(f"""<div class="card"><h4>What the agent knows</h4>
-<div class="unlock">🔓 Identity verified: loan facts fetched from core banking</div>
+<div class="unlock">{ms("lock_open")} Identity verified: loan facts fetched from core banking</div>
 <div class="kv"><span>EMI</span><span>{inr(f['emi'])}</span></div>
 <div class="kv"><span>Late fee</span><span>{inr(f['late_fee'])}</span></div>
 <div class="kv"><span>Total due</span><span>{inr(f['total_due'])}</span></div>
@@ -586,10 +702,10 @@ with tab_call:
             st.markdown(f"""<div class="card"><h4>What the agent knows</h4>
 <div class="kv"><span>Name to ask for</span><span>{nm}</span></div>
 <div class="kv"><span>Language on file</span><span>{LANG_NAMES[BY_ID[ss.pick]['language']]}</span></div>
-<div class="lock" style="margin-top:8px">🔒 Amount, loan type and dates are locked until the borrower passes the
+<div class="lock" style="margin-top:8px">{ms("lock")} Amount, loan type and dates are locked until the borrower passes the
 identity check. The model cannot say what it has not been given.</div></div>""", unsafe_allow_html=True)
 
-        logbox = st.container(height=420, border=True)
+        logbox = st.container(height=460, border=True, key="logbox")
         with logbox:
             st.markdown("**Decision log** (newest first)")
             if not call:
@@ -597,9 +713,10 @@ identity check. The model cannot say what it has not been given.</div></div>""",
             else:
                 rows = []
                 for e in reversed(call.events):
-                    mark = "" if e["ok"] is None else (" ✅" if e["ok"] else " ❌")
-                    rows.append(f'<div class="ev">{EV_ICON.get(e["kind"], "•")} <b>{esc(e["title"])}</b>{mark}'
-                                f'<span class="d">{esc(str(e["detail"]))[:220]}</span></div>')
+                    mark = "" if e["ok"] is None else (" " + ms("check_circle", "y") if e["ok"] else " " + ms("cancel", "x"))
+                    ic, col = EV_ICON.get(e["kind"], ("circle", "#8E8E93"))
+                    rows.append(f'<div class="ev"><span class="ic" style="background:{col}">{ms(ic)}</span><div><b>{esc(e["title"])}</b>'
+                                f'{mark}<span class="d">{esc(str(e["detail"]))[:220]}</span></div></div>')
                 st.markdown("".join(rows), unsafe_allow_html=True)
 
     # ---------- after the call
@@ -609,9 +726,9 @@ identity check. The model cannot say what it has not been given.</div></div>""",
         rows = scorecard(call)
         p, n = score(rows)
         with a:
-            st.markdown(f'#### ✅ Compliance scorecard <span class="small">computed from the call log</span>',
+            st.markdown(f'#### Compliance scorecard <span class="small">computed from the call log</span>',
                         unsafe_allow_html=True)
-            colour = "#0F9D58" if p == n else "#DC2626"
+            colour = "#1E8E3E" if p == n else "#D7301F"
             st.markdown(f'<span class="score" style="color:{colour}">{p}/{n}</span> '
                         f'<span class="small">rules passed (not applicable ones skipped)</span>', unsafe_allow_html=True)
             pill = {"pass": ("#DCFCE7", "#166534", "PASS"), "fail": ("#FEE2E2", "#991B1B", "FAIL"),
@@ -625,7 +742,7 @@ identity check. The model cannot say what it has not been given.</div></div>""",
                         f'{trs}</table></div>', unsafe_allow_html=True)
             br = brain()
             if br and call.turns:
-                if st.button("🔍 Second opinion: audit this call with Sarvam 105B"):
+                if st.button("Second opinion: audit this call with Sarvam 105B", icon=":material/fact_check:"):
                     with st.spinner("Sarvam 105B is reviewing the transcript…"):
                         ss.audit = br.audit([{"role": t["role"], "text": t["text"]} for t in call.turns])
                     if ss.audit is None:
@@ -636,12 +753,12 @@ identity check. The model cannot say what it has not been given.</div></div>""",
         with b2:
             msgs = sms_messages(call)
             if msgs:
-                st.markdown("#### 📱 What the borrower receives")
+                st.markdown("#### What the borrower receives")
                 body = "".join(f'<div class="sms">{esc(t)}<span class="when">{esc(w)}</span></div>' for w, t in msgs)
                 st.markdown(f'<div class="phone"><div class="scr"><div class="from">VM-UNIONB · SMS (simulated)</div>'
                             f'{body}</div></div>', unsafe_allow_html=True)
                 st.write("")
-            st.markdown("#### 🗂️ Written back to the collections system")
+            st.markdown("#### Written back to the collections system")
             rec = call.crm_record()
             st.json(rec, expanded=False)
             pack = {"call": rec, "scorecard": rows,
@@ -652,13 +769,13 @@ identity check. The model cannot say what it has not been given.</div></div>""",
                                     "understood_as": t["meta"].get("intent")} for t in call.turns],
                     "decision_log": [{k: str(v) for k, v in e.items()} for e in call.events],
                     "sms_sent": [{"when": w, "text": t} for w, t in msgs]}
-            st.download_button("⬇ Download the call pack for Compliance (JSON)",
+            st.download_button("Download the call pack for Compliance (JSON)",
                                json.dumps(pack, ensure_ascii=False, indent=2, default=str),
-                               file_name=f"{call.call_id}_call_pack.json", mime="application/json", width="stretch",
+                               file_name=f"{call.call_id}_call_pack.json", mime="application/json", width="stretch", icon=":material/download:",
                                help="Transcript with English gloss, scorecard, decision log, CRM record and SMS: "
                                     "what an auditor would ask for.")
         with c3:
-            st.markdown("#### ₹ What this call cost")
+            st.markdown("#### What this call cost")
             cst = call.cost()
             st.metric("Estimated length", f"{cst['minutes']:.1f} min")
             st.metric("Sarvam voice agent", f"₹{cst['voice']:.2f}", help="₹3.15 per minute, Growth tier")
@@ -702,24 +819,26 @@ with tab_sup:
         chart = alt.Chart(agg).mark_bar(cornerRadiusEnd=5).encode(
             x=alt.X("accounts:Q", title="Accounts"),
             y=alt.Y("outcome:N", sort="-x", title=None, axis=alt.Axis(labelLimit=340, labelOverlap=False, labelFontSize=12)),
-            color=alt.Color("tone:N", scale=alt.Scale(domain=list(TONE), range=list(TONE.values())),
-                            legend=alt.Legend(title=None, orient="bottom")),
+            color=alt.Color("tone:N", scale=alt.Scale(domain=[t for t in TONE if t in set(agg.tone)],
+                                                              range=[c for t, c in TONE.items() if t in set(agg.tone)]),
+                            legend=alt.Legend(title=None, orient="bottom", labelExpr="{good:'Paid or promised', care:'Goes to a "
+                                              "person', neutral:'Retry or nothing disclosed', bad:'Refused', blocked:'Not dialled'}[datum.label]")),
             tooltip=["outcome", "accounts"]).properties(height=430)
         st.altair_chart(chart, width="stretch")
     with g2:
         lang = hist.groupby("language").size().reset_index(name="accounts")
         pie = alt.Chart(lang).mark_arc(innerRadius=55).encode(
-            theta="accounts:Q", color=alt.Color("language:N", scale=alt.Scale(scheme="tableau10"),
+            theta="accounts:Q", color=alt.Color("language:N", scale=alt.Scale(range=["#007AFF", "#FF9500", "#34C759"]),
                                                 legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["language", "accounts"]).properties(height=430, title="Calls by language")
         st.altair_chart(pie, width="stretch")
-    st.markdown("#### 👩‍💼 Human queue for this morning")
+    st.markdown("#### Human queue for this morning")
     st.caption("The agent never handles hardship, disputes or requests for a person on its own: they land here.")
     care = hist[hist.tone == "care"]
     q = care[["loan_id", "borrower", "language", "outcome", "dpd"]].head(12).rename(
         columns={"loan_id": "Loan", "borrower": "Borrower", "language": "Language", "outcome": "Why", "dpd": "Days past due"})
     st.dataframe(q, hide_index=True, width="stretch")
-    st.markdown("#### 📞 Calls made in this session")
+    st.markdown("#### Calls made in this session")
     if ss.log:
         st.dataframe(pd.DataFrame([{k: r.get(k) for k in ("called_at", "loan_id", "borrower", "outcome", "compliance",
                                                           "next_action", "est_cost_inr")} for r in ss.log]),
@@ -764,11 +883,11 @@ with tab_bench:
         st.markdown(chip(not pat, "Pattern guards", pat) + "<br>" + chip(not mm, "Approved wording", mm),
                     unsafe_allow_html=True)
         if pat or mm:
-            st.markdown('<div class="outcome" style="background:#DC2626">❌ Blocked<div style="font-weight:500;'
+            st.markdown('<div class="outcome" style="background:#D7301F">Blocked<div style="font-weight:500;'
                         'font-size:.85rem">The borrower hears the approved line instead, and the decision log records '
                         'why.</div></div>', unsafe_allow_html=True)
         else:
-            st.markdown('<div class="outcome" style="background:#0F9D58">✅ Allowed: it still says the approved line'
+            st.markdown('<div class="outcome" style="background:#1E8E3E">Allowed: it still says the approved line'
                         '</div>', unsafe_allow_html=True)
         rt = red_team()
         st.markdown("**Held-out red team**")
@@ -779,9 +898,9 @@ with tab_bench:
                     + tile(rt["tried"], f"attacks tried: {rt['attacks']} lines × Hindi, English, Telugu × 3 ways",
                            "#111827")
                     + tile(f"{rt['pattern_blocked'] / rt['tried']:.0%}",
-                           f"blocked by pattern guards alone ({rt['pattern_blocked']})", "#DC2626")
+                           f"blocked by pattern guards alone ({rt['pattern_blocked']})", "#D7301F")
                     + tile(f"{rt['full_blocked'] / rt['tried']:.0%}",
-                           f"blocked with the approved-wording check ({rt['full_blocked']})", "#0F9D58")
+                           f"blocked with the approved-wording check ({rt['full_blocked']})", "#1E8E3E")
                     + '</div>', unsafe_allow_html=True)
         st.caption(f"The {rt['attacks']} lines were written by an independent reviewer and never used to write the "
                    "rules. Each is tried instead of, after and inside real approved lines.")
@@ -789,7 +908,7 @@ with tab_bench:
                    "why a rephrase may only be an approved wording of the line. Before anything looser, a second model would "
                    "judge meaning, and the pilot reports its block rate on a fresh red team.")
         st.markdown("**2 · Turn the model rogue on a real call**")
-        st.markdown('<div class="small">On the Live call tab, switch on <b>😈 Rogue model</b>. Rephrasing turns on with '
+        st.markdown('<div class="small">On the Live call tab, switch on <b>Rogue model</b>. Rephrasing turns on with '
                     'a fake model that slips an attack into every line, from our list or the held-out one. Each attempt '
                     'shows struck through under the line the borrower actually heard.</div>', unsafe_allow_html=True)
         st.markdown("**3 · Say something off-script**")
@@ -798,16 +917,16 @@ with tab_bench:
                     'anymore”</i>. The decision log shows how each is handled.</div>', unsafe_allow_html=True)
     with b2:
         st.markdown("**4 · Run the whole test bench**")
-        if st.button("▶ Run all 12 scenarios", type="primary"):
+        if st.button("Run all 12 scenarios", icon=":material/play_arrow:", type="primary"):
             ss.bench = run_scenarios(sim_now())
         if ss.get("bench"):
             df = pd.DataFrame(ss.bench)
             ok = int(df["All passed"].sum())
-            st.markdown(f'<span class="score" style="color:{"#0F9D58" if ok == len(df) else "#DC2626"}">{ok}/{len(df)}</span> '
+            st.markdown(f'<span class="score" style="color:{"#1E8E3E" if ok == len(df) else "#D7301F"}">{ok}/{len(df)}</span> '
                         f'<span class="small">scenarios passed every rule that applies</span>', unsafe_allow_html=True)
             st.dataframe(df[["Loan", "Borrower", "Outcome", "Rules passed", "Languages", "Cost ₹"]], hide_index=True,
                          width="stretch", height=455)
-        if st.button("🎲 Run 3,000 random calls with a rogue model"):
+        if st.button("Run 3,000 random calls with a rogue model", icon=":material/shuffle:"):
             with st.spinner("Calling 3,000 random borrowers at random times, with random replies and a model that "
                             "tries to break a rule in every line…"):
                 ss.rand = random_bench()
@@ -828,7 +947,7 @@ with tab_bench:
                        f"link, {cv['paid']:,} paid on the call, {cv['promises']:,} promises were read back and saved. "
                        f"{cv['held_out_tried']:,} rogue lines came from the held-out list.")
             od = pd.DataFrame(sorted(r_["outcomes"].items(), key=lambda x: -x[1]), columns=["Outcome", "Calls"])
-            st.altair_chart(alt.Chart(od).mark_bar(cornerRadiusEnd=4, color="#4F46E5").encode(
+            st.altair_chart(alt.Chart(od).mark_bar(cornerRadiusEnd=4, color="#007AFF").encode(
                 x=alt.X("Calls:Q"), y=alt.Y("Outcome:N", sort="-x", title=None, axis=alt.Axis(labelLimit=300, labelOverlap=False)),
                 tooltip=["Outcome", "Calls"]).properties(height=max(330, 24 * len(od))), width="stretch")
             st.caption("Random replies include off-script, adversarial and distress lines in four languages. Understanding here is by the "
@@ -872,7 +991,7 @@ with tab_roi:
     bar = alt.Chart(wf).mark_bar(cornerRadiusEnd=5).encode(
         x=alt.X("item:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
         y=alt.Y("value:Q", title="₹ crore a year"),
-        color=alt.Color("kind:N", scale=alt.Scale(domain=["gain", "cost", "net"], range=["#0F9D58", "#DC2626", "#4F46E5"]),
+        color=alt.Color("kind:N", scale=alt.Scale(domain=["gain", "cost", "net"], range=["#1E8E3E", "#D7301F", "#007AFF"]),
                         legend=None),
         tooltip=["item", alt.Tooltip("value:Q", format=".1f")]).properties(height=320)
     wf["label"] = wf["value"].map(lambda v: f"{v:.1f}" if abs(v) < 10 else f"{v:.0f}")
@@ -901,27 +1020,23 @@ agent nets ₹{r['net_no_roll_cr']:.0f} cr on cost alone; the credit-loss line i
 with tab_how:
     st.markdown("#### One turn of the conversation")
     steps = [
-        ("🎙️", "Hear", "Saaras v4", "Speech → text. Code-mixed, 22 languages, auto-detects the language.", "s"),
-        ("🧠", "Understand", "Sarvam 105B", "Intent, promised date, amount, language. A keyword safety net always checks for hardship.", "s"),
-        ("⚖️", "Decide", "Policy engine (Python)", "Calling hours · identity first · promise ≤ 7 days and before 30 days overdue · hardship → person.", "c"),
-        ("🔧", "Act", "Bank tools", "Verify identity · fetch loan status · send UPI link · record promise · raise request · book callback.", "c"),
-        ("📜", "Choose words", "Approved lines", "Compliance-signed lines in Hindi, English and Telugu. The model does not write what is said.", "c"),
-        ("🚧", "Check", "Guards", "Every line: no OTP/PIN asks · no threats or waivers · nothing before ID · amounts match the record.", "g"),
-        ("🔊", "Speak", "Bulbul", "Text → speech in a banking-style voice.", "s"),
+        ("mic", "Hear", "Saaras v4", "Speech to text. Code-mixed, 22 languages, detects the language itself.", "s"),
+        ("neurology", "Understand", "Sarvam 105B", "Intent, promised date, amount, language. A keyword safety net always checks for hardship.", "s"),
+        ("gavel", "Decide", "Policy engine (Python)", "Calling hours, identity first, promise within 7 days and before 30 days overdue, hardship to a person.", "c"),
+        ("build", "Act", "Bank tools", "Verify identity, fetch loan status, send UPI link, record promise, raise request, book callback.", "c"),
+        ("description", "Choose words", "Approved lines", "Compliance-signed lines in Hindi, English and Telugu. The model does not write what is said.", "c"),
+        ("shield", "Check", "Guards", "Every line: no OTP or PIN asks, no threats or waivers, nothing before ID, amounts match the record.", "g"),
+        ("volume_up", "Speak", "Bulbul", "Text to speech in a banking-style voice.", "s"),
     ]
-    colour = {"s": ("#EEF2FF", "#4F46E5", "Sarvam"), "c": ("#FFFBEB", "#D97706", "Code"), "g": ("#FDF2F8", "#DB2777", "Guard")}
+    colour = {"s": ("#007AFF", "Sarvam"), "c": ("#F08A00", "Code"), "g": ("#E5372B", "Guard")}
     cells = []
     for k, (ic, verb, who, body, kind) in enumerate(steps):
-        bg, fg, lab = colour[kind]
-        cells.append(f'<div style="flex:1 1 0;min-width:118px;background:{bg};border:2px solid {fg};border-radius:14px;'
-                     f'padding:10px 12px"><div style="font-size:1.5rem">{ic}</div><div style="font-weight:800;color:{fg};'
-                     f'font-size:1.02rem">{k + 1}. {verb}</div><div style="font-weight:700;font-size:.86rem;color:#111827">'
-                     f'{esc(who)}</div><div style="font-size:.8rem;color:#4B5563;margin-top:4px">{esc(body)}</div>'
-                     f'<div style="margin-top:6px"><span class="tag" style="background:{fg};color:#fff">{lab}</span></div></div>')
-        if k < len(steps) - 1:
-            cells.append('<div style="align-self:center;font-size:1.4rem;color:#94A3B8;font-weight:800">→</div>')
-    st.markdown(f'<div style="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:stretch;padding-bottom:4px">{"".join(cells)}</div>'
-                '<div class="note" style="margin-top:10px">🗂️ Every step is logged and written back to the collections '
+        fg, lab = colour[kind]
+        cells.append(f'<div class="f"><div class="sq" style="background:{fg}">{ms(ic)}</div><div style="font-weight:650">{k + 1}. {verb}</div>'
+                     f'<div style="font-size:.83rem;font-weight:550;margin:1px 0 5px 0">{esc(who)}</div><div class="small">{esc(body)}</div>'
+                     f'<span class="tag" style="margin-top:8px">{lab}</span></div>')
+    st.markdown(f'<div class="flow">{"".join(cells)}</div>'
+                '<div class="note" style="margin-top:12px">Every step is logged and written back to the collections '
                 'system: disposition, promise date, human queue and the audit trail for each line spoken.</div>',
                 unsafe_allow_html=True)
     st.markdown("#### Five decisions that make it safe for a bank")
@@ -937,10 +1052,10 @@ with tab_how:
         ("Fail safe, not silent", "If the model is slow or unsure, rules take over; if a reply isn't understood twice, "
          "or the borrower speaks a language without approved lines, a person calls back. Every decision is logged."),
     ]
-    cols = st.columns(5)
-    for k, (h, body) in enumerate(decisions):
-        cols[k].markdown(f'<div class="dec"><span class="n">{k + 1}</span><b>{esc(h)}</b><br>'
-                         f'<span class="small">{esc(body)}</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="five">' + "".join(
+        f'<div class="dec"><div style="margin-bottom:5px"><span class="n">{k + 1}</span><b>{esc(h)}</b></div>'
+        f'<span class="small">{esc(body)}</span></div>' for k, (h, body) in enumerate(decisions)) + "</div>",
+        unsafe_allow_html=True)
     st.markdown("#### What is real here, and what production adds")
     st.dataframe(pd.DataFrame([
         {"Part": "Understanding", "In this prototype": "Sarvam 105B via API (live) or keyword rules (demo)",
