@@ -123,7 +123,8 @@ def api_key() -> str | None:
         return st.session_state.user_key.strip()
     try:
         k = st.secrets.get("SARVAM_API_KEY")
-        if k:
+        k = str(k or "").strip().strip("\"'“”").strip()
+        if k and not k.upper().startswith("PASTE"):      # the untouched placeholder is not a key
             return k
     except Exception:
         pass
@@ -352,7 +353,10 @@ with st.sidebar:
 live = brain() is not None
 mode_chip = ('<span class="chip live">● LIVE · Sarvam APIs</span>' if live
              else '<span class="chip demo">● DEMO MODE · add a Sarvam key for live voice</span>')
-if live and limits_hit(brain()):
+if live and brain().key_rejected:
+    mode_chip = ('<span class="chip warn">● Sarvam key rejected: running on keyword rules and approved lines, '
+                 'no voice</span>')
+elif live and limits_hit(brain()):
     _what = {"llm": "keyword rules understand", "tts": "no voice", "stt": "type instead of speaking"}
     mode_chip += ('<span class="chip warn">● Live limit reached: '
                   + "; ".join(_what[k] for k in limits_hit(brain())) + '</span>')

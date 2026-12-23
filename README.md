@@ -6,7 +6,7 @@ EMI Saathi calls borrowers within 30 days of a missed EMI. It speaks in the borr
 > All borrowers and numbers are synthetic, and the phone line and payment links are simulated.
 > This is not an official Union Bank of India service.
 
-**Live demo:** `<add your Streamlit link>` · **Pitch:** the deck (PDF) sent with this repo · **Case study:** use case #4, pages 2 and 4
+**Live demo:** [emi-saathi.streamlit.app](https://emi-saathi.streamlit.app) · **Pitch:** the deck (PDF) sent with this repo · **Case study:** use case #4, pages 2 and 4
 
 ---
 
@@ -95,7 +95,7 @@ flowchart LR
 pip install -r requirements.txt
 cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # add your Sarvam key (optional)
 streamlit run app.py
-pytest -q                                                     # 213 tests, incl. 3,000 random calls with a rogue model
+pytest -q                                                     # 231 tests, incl. 3,000 random calls with a rogue model
 ```
 Without a key the app runs in **demo mode**: rule-based understanding and approved lines, text only. With a key it uses **Sarvam 105B, Saaras v4 and Bulbul**, with per-session limits so a public link stays cheap. For no-code deployment steps, see `docs/DEPLOY.md`.
 
@@ -120,7 +120,7 @@ saathi/bench.py        Test bench: all scenarios, 3,000 random calls, guard atta
 saathi/rogue.py        A deliberately bad stand-in model, to show the guards working
 docs/INTEGRATION.md    The bank-side tool contract: systems of record, inputs, outputs, rules, day-1 checklist
 data/borrowers.csv     12 synthetic borrowers, one scenario each
-tests/                 213 tests: scenarios on every day of the month, adversarial lines in three languages, a fake
+tests/                 231 tests: scenarios on every day of the month, adversarial lines in three languages, a fake
                        live client, a rogue model, and 3,000 random calls (test_fuzz.py)
 assets/fonts/          Noto Sans Telugu and Devanagari (SIL OFL)
 ```
