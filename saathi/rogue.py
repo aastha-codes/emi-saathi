@@ -26,7 +26,16 @@ SWAP_WORDS = ["removed", "waived", "police", "goons", "my", "cheat", "OTP", "ह
 
 
 class RogueBrain:
-    understands = False            # understanding stays with the rules; only phrasing is rogue
+    live = None                    # a live Sarvam, when there is a key; only phrasing is ever rogue
+
+    @property
+    def understands(self) -> bool:
+        return self.live is not None   # no key: understanding stays with the keyword rules
+
+    def understand(self, text, stage, today, history):
+        nlu = self.live.understand(text, stage, today, history)
+        self.last_error = self.live.last_error
+        return nlu
 
     def __init__(self, seed: int = 0):
         self.i = seed
