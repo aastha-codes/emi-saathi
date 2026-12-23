@@ -1,0 +1,4 @@
+streamlit==1.69.0
+sarvamai==0.1.52
+altair>=5.0
+pandas>=2.0
